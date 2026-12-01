@@ -3,8 +3,8 @@ import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sabaiya WhatsApp CRM",
-  description: "Operational WhatsApp CRM and AI agent workspace for Sabaiya",
+  title: "Sabai WhatsApp CRM",
+  description: "Operational WhatsApp CRM and AI agent workspace for the demo agency",
   icons: {
     icon: "/icon.svg"
   }

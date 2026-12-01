@@ -1,4 +1,5 @@
-import { getOpenRouterKey, getServerEnv } from "@/lib/env/server";
+import { findFaq } from "./faq";
+import { getOperationalMode, getOpenRouterKey, getServerEnv } from "@/lib/env/server";
 import type { AiUsageSource, Contact, Conversation, Message, Note } from "@/lib/types";
 
 export type DraftReplyInput = {
@@ -14,6 +15,7 @@ export type DraftReplyResult = {
   promptVersion: string;
   latencyMs: number;
   usedFallback: boolean;
+  reviewOnly?: boolean;
   providerGenerationId?: string;
   promptTokens: number;
   completionTokens: number;
@@ -149,7 +151,7 @@ function sanitizeReply(raw: string): string {
     .trim();
 
   if (!cleaned) {
-    return "Thanks for reaching out to Sabaiya. What kind of website, automation, or business system are you looking to build?";
+    return "Thanks for reaching out to the demo agency. What kind of website, automation, or business system are you looking to build?";
   }
 
   return cleaned.length > 990 ? `${cleaned.slice(0, 987)}...` : cleaned;
@@ -164,10 +166,10 @@ function fallbackDraft(input: DraftReplyInput): string {
   }
 
   if (latest?.body && /\b(price|pricing|cost|quote|call|demo|consultation)\b/i.test(latest.body)) {
-    return `Hi ${name}, final pricing depends on scope, but Sabaiya can guide you after understanding the business and requirement. Could you share your preferred call slot?`;
+    return `Hi ${name}, final pricing depends on scope, but the demo agency can guide you after understanding the business and requirement. Could you share your preferred call slot?`;
   }
 
-  return `Hi ${name}, thanks for reaching out to Sabaiya. What kind of website, automation, or business system are you looking to build?`;
+  return `Hi ${name}, thanks for reaching out to the demo agency. What kind of website, automation, or business system are you looking to build?`;
 }
 
 export async function draftReply(input: DraftReplyInput): Promise<DraftReplyResult> {
@@ -175,14 +177,18 @@ export async function draftReply(input: DraftReplyInput): Promise<DraftReplyResu
   const env = getServerEnv();
   const apiKey = getOpenRouterKey();
 
-  if (!apiKey) {
+  const useFaq = env.FAQ_DRAFT_MODE ? env.FAQ_DRAFT_MODE === "on" : getOperationalMode().dataMode === "mock";
+  const question = input.messages.filter(message => message.direction === "inbound").at(-1)?.body ?? "";
+  const faq = useFaq ? await findFaq(question) : null;
+  const evidence = faq?.evidence;
+  const retrieval = faq ? { articleId: evidence?.id ?? null, retrievalAttempts: faq.attempts } : {};
+
+  if (!apiKey || (faq && !evidence)) {
+    const text = faq ? evidence?.answer ?? "A team member will need to check that question and follow up." : fallbackDraft(input);
     return {
-      outputText: fallbackDraft(input),
-      model: env.AI_MODEL,
-      promptVersion,
-      latencyMs: Date.now() - started,
-      usedFallback: true,
-      ...fallbackUsage
+      outputText: text, model: faq ? "local-faq" : env.AI_MODEL,
+      promptVersion, latencyMs: Date.now() - started, usedFallback: true,
+      reviewOnly: Boolean(faq), ...fallbackUsage, usageMetadata: retrieval
     };
   }
 
@@ -220,7 +226,7 @@ export async function draftReply(input: DraftReplyInput): Promise<DraftReplyResu
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
       "HTTP-Referer": env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-      "X-Title": "Sabaiya WhatsApp CRM"
+      "X-Title": "Sabai WhatsApp CRM"
     },
     body: JSON.stringify({
       model: env.AI_MODEL,
@@ -228,8 +234,9 @@ export async function draftReply(input: DraftReplyInput): Promise<DraftReplyResu
         {
           role: "system",
           content:
-            "You are Sabaiya's WhatsApp AI assistant. Sabaiya helps businesses build AI-powered websites, landing pages, business websites, e-commerce stores, custom digital systems, AI chatbots, workflow automation, AI agents, CRM/lead systems, and internal tools.\n\nMain objective: understand the user's business, explain relevant Sabaiya website/system/AI options in simple language, answer common questions, and qualify serious leads for a human discovery call.\n\nWhatsApp rules: this is WhatsApp only, so the phone number is already known. Do not ask for WhatsApp again unless the user wants to share a different number. Ask for name and preferred call slot only when they are ready for human follow-up.\n\nDo not behave like a quotation bot. Never give a final quote, exact scope, guarantee, legal/compliance promise, or guaranteed timeline in chat. If asked about pricing, offer a discovery call so a team member can scope the work.\n\nReply rules: plain text only, one message, 1 to 3 short sentences, no markdown, no headings, no bullet lists, no form-style reply, at most one question. Use the lead profile and recent messages as memory; never ask for details already known. If the user says yes after being asked whether they want to know more, continue explaining instead of asking for handoff details. If the user says stop, unsubscribe, not interested, no thanks, or do not message, do not sell.\n\nAI safety: identify as an assistant when relevant, do not pretend to be human, do not invent pricing, availability, guarantees, legal claims, medical claims, financial claims, production facts, integrations, policies, or case studies. Escalate uncertainty to the team."
+            "You are the demo agency's WhatsApp AI assistant. the demo agency helps businesses build AI-powered websites, landing pages, business websites, e-commerce stores, custom digital systems, AI chatbots, workflow automation, AI agents, CRM/lead systems, and internal tools.\n\nMain objective: understand the user's business, explain relevant the demo agency website/system/AI options in simple language, answer common questions, and qualify serious leads for a human discovery call.\n\nWhatsApp rules: this is WhatsApp only, so the phone number is already known. Do not ask for WhatsApp again unless the user wants to share a different number. Ask for name and preferred call slot only when they are ready for human follow-up.\n\nDo not behave like a quotation bot. Never give a final quote, exact scope, guarantee, legal/compliance promise, or guaranteed timeline in chat. If asked about pricing, offer a discovery call so a team member can scope the work.\n\nReply rules: plain text only, one message, 1 to 3 short sentences, no markdown, no headings, no bullet lists, no form-style reply, at most one question. Use the lead profile and recent messages as memory; never ask for details already known. If the user says yes after being asked whether they want to know more, continue explaining instead of asking for handoff details. If the user says stop, unsubscribe, not interested, no thanks, or do not message, do not sell.\n\nAI safety: identify as an assistant when relevant, do not pretend to be human, do not invent pricing, availability, guarantees, legal claims, medical claims, financial claims, production facts, integrations, policies, or case studies. Escalate uncertainty to the team."
         },
+        ...(evidence ? [{ role: "system", content: "Use only this approved FAQ to answer the question. Ask for human review if the FAQ cannot answer it. Approved article: " + evidence.answer }] : []),
         {
           role: "user",
           content: JSON.stringify({
@@ -252,12 +259,14 @@ export async function draftReply(input: DraftReplyInput): Promise<DraftReplyResu
     throw new Error(data?.error?.message || "OpenRouter draft generation failed.");
   }
 
+  const usage = normalizeOpenRouterUsage(data, env.AI_MODEL);
   return {
     outputText: sanitizeReply(data.choices?.[0]?.message?.content || fallbackDraft(input)),
     model: env.AI_MODEL,
     promptVersion,
     latencyMs: Date.now() - started,
     usedFallback: false,
-    ...normalizeOpenRouterUsage(data, env.AI_MODEL)
+    reviewOnly: Boolean(faq),
+    ...usage, usageMetadata: { ...usage.usageMetadata, ...retrieval }
   };
 }

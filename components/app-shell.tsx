@@ -34,7 +34,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             <Bot size={18} aria-hidden="true" />
           </div>
           <div>
-            <div className="text-sm font-semibold text-[#f0f2f5]">Sabaiya WhatsApp CRM</div>
+            <div className="text-sm font-semibold text-[#f0f2f5]">Sabai WhatsApp CRM</div>
             <div className="text-xs text-[#8696a0]">Shared inbox, WhatsApp chatbot, templates, campaigns</div>
           </div>
         </div>

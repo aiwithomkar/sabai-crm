@@ -57,21 +57,12 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
   }
 
-  if (body.contact) {
-    await updateContact(bundle.contact.id, body.contact);
+  const { contact, ...conversationPatch } = body;
+  if (contact) {
+    await updateContact(bundle.contact.id, contact);
   }
 
-  const conversationPatch = {
-    status: body.status,
-    priority: body.priority,
-    assignedUserId: body.assignedUserId,
-    aiEnabled: body.aiEnabled,
-    aiMode: body.aiMode,
-    humanTakeover: body.humanTakeover,
-    unreadCount: body.unreadCount
-  };
-
-  if (body.contact?.leadStage === "lost") {
+  if (contact?.leadStage === "lost") {
     conversationPatch.aiEnabled = false;
     conversationPatch.aiMode = "off";
   }

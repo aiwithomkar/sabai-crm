@@ -187,7 +187,7 @@ export async function processAiReplyForBundle(
   const autoSendRequested = !options.forceDraft && bundle.conversation.aiMode === "auto";
   const autoSendEnabled = env.AI_AUTO_SEND_ENABLED === "true";
 
-  if (autoSendRequested && autoSendEnabled) {
+  if (autoSendRequested && autoSendEnabled && !draft.reviewOnly) {
     try {
       const sent = await sendWhatsAppText({
         to: bundle.contact.waId,
@@ -242,6 +242,7 @@ export async function processAiReplyForBundle(
   }
 
   const autoSendBlockedReason =
+    draft.reviewOnly ? "FAQ drafts require staff review." :
     autoSendRequested && !autoSendEnabled ? "AI auto-send is disabled by environment. Draft was created instead." : undefined;
   const aiRun = await addAiRun({
     conversationId: bundle.conversation.id,

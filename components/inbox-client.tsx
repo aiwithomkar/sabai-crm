@@ -17,6 +17,7 @@ import {
   UserCheck,
   UserRoundCheck
 } from "lucide-react";
+import { DraftAssistant } from "./draft-assistant";
 import { StatusPill } from "@/components/status-pill";
 import { createInsForgeClient } from "@/lib/insforge/client";
 import { evaluateAiReply, evaluateFreeformSend, evaluateTemplateSend } from "@/lib/policy/whatsapp";
@@ -284,7 +285,7 @@ export function InboxClient({ initialBundles, templates, users }: InboxClientPro
   const [selectedId, setSelectedId] = useState(initialBundles[0]?.conversation.id);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "needs_reply" | "chatbot" | "human">("all");
-  const [composer, setComposer] = useState("");
+  const [composers, setComposers] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState(templates[0]?.id || "");
   const [templateVars, setTemplateVars] = useState<Record<string, string>>({});
@@ -298,6 +299,11 @@ export function InboxClient({ initialBundles, templates, users }: InboxClientPro
 
   const visibleBundles = useMemo(() => bundles.filter((bundle) => !shouldHideInboxBundle(bundle)), [bundles]);
   const selected = visibleBundles.find((bundle) => bundle.conversation.id === selectedId) || visibleBundles[0];
+  const threadId = selected?.conversation.id;
+  const composer = threadId ? composers[threadId] ?? "" : "";
+  function setComposer(text: string) {
+    if (threadId) setComposers(current => ({ ...current, [threadId]: text }));
+  }
   const messageScrollRef = useRef<HTMLDivElement | null>(null);
   const isPinnedToBottomRef = useRef(true);
   const lastAutoScrolledConversationRef = useRef<string | undefined>(undefined);
@@ -867,6 +873,8 @@ export function InboxClient({ initialBundles, templates, users }: InboxClientPro
               {notice}
             </div>
           )}
+          {threadId && composerMode === "reply" && <DraftAssistant key={threadId} conversationId={threadId}
+            disabled={!aiPolicy?.allowed} hasText={Boolean(composer.trim())} onUse={setComposer} />}
           <div className="grid grid-cols-[minmax(0,1fr)_40px] items-end gap-2">
             <textarea
               className="focus-ring min-h-10 resize-none rounded-[20px] border border-transparent bg-[#202c33] px-3.5 py-2 text-sm leading-5 text-[#e9edef] outline-none placeholder:text-[#8696a0]"

@@ -332,7 +332,7 @@ async function modelExtract(input: LeadExtractionInput, apiKey: string) {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
       "HTTP-Referer": env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-      "X-Title": "Sabaiya WhatsApp CRM"
+      "X-Title": "Sabai WhatsApp CRM"
     },
     body: JSON.stringify({
       model: env.AI_MODEL,
@@ -340,7 +340,7 @@ async function modelExtract(input: LeadExtractionInput, apiKey: string) {
         {
           role: "system",
           content:
-            "Extract CRM lead fields from a WhatsApp conversation for Sabaiya. Return only valid JSON. Do not invent missing details. Current lead_stage values are new, interested, qualified, booked, won, lost. Handoff needs business/need plus known WhatsApp or email plus preferred call slot. WhatsApp phone is already known. If the user says stop, unsubscribe, not interested, no thanks, or do not message, mark opted_out true, lead_stage lost, handoff_status not_ready."
+            "Extract CRM lead fields from a WhatsApp conversation for the demo agency. Return only valid JSON. Do not invent missing details. Current lead_stage values are new, interested, qualified, booked, won, lost. Handoff needs business/need plus known WhatsApp or email plus preferred call slot. WhatsApp phone is already known. If the user says stop, unsubscribe, not interested, no thanks, or do not message, mark opted_out true, lead_stage lost, handoff_status not_ready."
         },
         {
           role: "user",

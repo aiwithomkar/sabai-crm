@@ -19,6 +19,7 @@ const serverEnvSchema = z.object({
   WHATSAPP_BUSINESS_ACCOUNT_ID: z.string().optional(),
   WHATSAPP_APP_SECRET: z.string().optional(),
   WHATSAPP_GRAPH_API_VERSION: z.string().default("v23.0"),
+  FAQ_DRAFT_MODE: z.enum(["on", "off"]).optional(),
   AI_PROVIDER: z.string().default("openrouter"),
   OPENROUTER_API_KEY: z.string().optional(),
   AI_API_KEY: z.string().optional(),

@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0b141a;
+  color: #e9edef;
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(134 150 160 / 0.6) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgb(134 150 160 / 0.5);
+  border-radius: 999px;
+}
+
+.scrollbar-chat {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(159 177 168 / 0.58) rgb(8 12 16 / 0.24);
+}
+
+.scrollbar-chat::-webkit-scrollbar {
+  width: 9px;
+}
+
+.scrollbar-chat::-webkit-scrollbar-track {
+  background: rgb(8 12 16 / 0.18);
+}
+
+.scrollbar-chat::-webkit-scrollbar-thumb {
+  background: rgb(159 177 168 / 0.48);
+  border: 2px solid rgb(8 12 16 / 0.78);
+  border-radius: 999px;
+}
+
+.chat-doodle-bg {
+  background-color: #0b141a;
+  background-image:
+    linear-gradient(rgb(11 20 26 / 0.44), rgb(11 20 26 / 0.44)),
+    url("/wa-doodle-pattern.svg");
+  background-position: 0 0, 13px 9px;
+  background-size: auto, 238px 238px;
+}
+
+.wa-page {
+  min-height: calc(100dvh - 56px);
+  overflow-y: auto;
+  background: #0b141a;
+  color: #e9edef;
+  padding: 20px;
+}
+
+.wa-page-header {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wa-title {
+  color: #f0f2f5;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.wa-subtle {
+  color: #8696a0;
+}
+
+.wa-panel,
+.wa-card {
+  border: 1px solid #2a3942;
+  background: #111b21;
+  color: #e9edef;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.28);
+}
+
+.wa-card {
+  border-radius: 12px;
+}
+
+.wa-muted-card {
+  border: 1px solid #2a3942;
+  border-radius: 10px;
+  background: #202c33;
+  color: #e9edef;
+}
+
+.wa-control {
+  border: 1px solid #2a3942;
+  border-radius: 999px;
+  background: #202c33;
+  color: #e9edef;
+}
+
+.wa-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border-radius: 999px;
+  background: #00a884;
+  color: #061a14;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 16px;
+}
+
+.wa-button-primary:hover {
+  background: #06cf9c;
+}
+
+.wa-button-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  border: 1px solid #2a3942;
+  border-radius: 999px;
+  background: #202c33;
+  color: #d1d7db;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 14px;
+}
+
+.wa-button-ghost:hover {
+  border-color: #3b4d56;
+  background: #26343c;
+}
+
+.wa-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #e9edef;
+  font-size: 14px;
+}
+
+.wa-table thead {
+  background: #202c33;
+  color: #8696a0;
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.wa-table th,
+.wa-table td {
+  border-bottom: 1px solid #2a3942;
+  padding: 12px 16px;
+}
+
+.wa-table tbody tr:hover {
+  background: rgb(32 44 51 / 0.65);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #00a884;
+  outline-offset: 2px;
+}

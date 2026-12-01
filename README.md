@@ -44,3 +44,7 @@ The [Next.js App Router](app/) contains the pages and [HTTP routes](app/api/). [
 npm test
 npm run build
 ```
+
+### Browser regression
+
+After the production build, run `npx playwright install chromium` and `npm run test:e2e`. Playwright launches a loopback server and exercises the workflow described above in a fresh browser profile.
